@@ -1,0 +1,85 @@
+[project]
+name = "aluga-ai-api"
+version = "0.1.0"
+description = "Sistema de intermediação de locações Aluga Aí"
+authors = [
+    {name = "Laryssa e Lucas", email = "marqueslaryssa246@gmail.com"}
+]
+readme = "README.md"
+requires-python = ">=3.12,<4.0"
+dependencies = [
+    "fastapi[standard]>=0.104.1,<0.105.0",
+    "uvicorn[standard]>=0.24.0,<0.25.0",
+    "sqlalchemy>=2.0.23,<3.0.0",
+    "psycopg2-binary>=2.9.9,<3.0.0",
+    "alembic>=1.12.1,<2.0.0",
+    "python-dotenv>=1.0.0,<2.0.0",
+    "python-multipart>=0.0.6,<0.1.0",
+    "pydantic[email]>=2.12.2,<3.0.0",
+    "bcrypt>=4.0.1,<5.0.0",
+    "python-jose>=3.3.0,<4.0.0",
+    "passlib>=1.7.4,<2.0.0",
+    "email-validator>=2.3.0,<3.0.0",
+]
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.poetry.group.dev.dependencies]
+ruff = "^0.12.11"
+pytest = "^8.4.1"
+pytest-cov = "^6.2.1"
+pytest-asyncio = "^0.23.0"
+httpx = "^0.27.0"
+taskipy = "^1.14.1"
+
+[tool.ruff]
+line-length = 79
+extend-exclude = ['migrations']
+
+[tool.ruff.lint]
+preview = true
+select = ['I', 'F', 'E', 'W', 'PL', 'PT']
+
+[tool.ruff.lint.pylint]
+max-args = 8
+
+[tool.ruff.format]
+preview = true
+quote-style = 'single'
+indent-style = 'space'
+skip-magic-trailing-comma = false
+line-ending = 'auto'
+
+[tool.pytest.ini_options]
+pythonpath = "."
+addopts = "-p no:warnings --cov=app -vv"
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+
+[tool.taskipy.tasks]
+# Desenvolvimento
+run = "uvicorn app.main:app --reload"
+run-prod = "uvicorn app.main:app --host 127.0.0.1 --port 8000"
+
+# Banco de Dados
+migrate = "alembic upgrade head"
+migrate-create = "alembic revision --autogenerate -m"
+migrate-downgrade = "alembic downgrade -1"
+migrate-history = "alembic history --verbose"
+migrate-current = "alembic current"
+
+# Qualidade de Código
+lint = "ruff check"
+pre_format = "ruff check --fix"
+format = "ruff format"
+format-check = "ruff format --check"
+
+# Testes
+test = "pytest"
+test-cov = "pytest --cov=app --cov-report=html"
+pre_test = "task lint"
+post_test = "coverage html"
